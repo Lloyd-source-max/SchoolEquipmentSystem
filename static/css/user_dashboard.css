@@ -1,0 +1,57 @@
+/* =========================================
+   user_dashboard.css
+   Small additions on top of user.css (load it AFTER user.css)
+   Dashboard only: equipment search + "already requested" note
+========================================= */
+
+/* EQUIPMENT SEARCH */
+
+.section-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-input {
+    width: 260px;
+    max-width: 100%;
+    padding: 10px 13px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid #d6e5f6;
+    border-radius: 8px;
+    outline: none;
+    font-size: 12px;
+}
+
+.search-input:focus {
+    border-color: #69a9f5;
+    box-shadow: 0 0 0 3px rgba(37, 135, 245, 0.12);
+}
+
+/* REQUEST ALREADY PENDING */
+
+.pending-note {
+    margin-top: auto;
+    padding: 12px 13px;
+    color: #946000;
+    background: #fff8e7;
+    border: 1px solid #f8df9b;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .section-tools,
+    .search-input {
+        width: 100%;
+    }
+
+    .section-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

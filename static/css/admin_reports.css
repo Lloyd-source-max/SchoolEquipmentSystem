@@ -1,0 +1,454 @@
+/* ==========================================================
+   admin_reports.css
+   Admin Reports page: same report-sheet design as the student
+   "My Report" page, in the admin colours. Self-contained: it
+   only needs admin.css (sidebar, top bar, banner) to be loaded.
+   ========================================================== */
+
+button,
+input {
+    font-family: inherit;
+}
+
+/* ----------------------------------------------------------
+   FILTER BAR (screen only)
+   ---------------------------------------------------------- */
+
+.report-toolbar {
+    margin-bottom: 20px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #d6e5f8;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(30, 70, 120, .04);
+}
+
+.report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.rf-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #365778;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.rf-group input {
+    min-width: 160px;
+    padding: 11px 12px;
+    color: #254a73;
+    background: #fff;
+    border: 1px solid #d5e2f1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 13px;
+}
+
+.rf-group input:focus {
+    border-color: #1976df;
+}
+
+.rbtn {
+    min-height: 41px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rbtn-primary {
+    color: #fff;
+    background: #1976df;
+}
+
+.rbtn-primary:hover {
+    background: #105cac;
+}
+
+.rbtn-light {
+    color: #49617e;
+    background: #edf2f8;
+}
+
+.rbtn-light:hover {
+    background: #e0e8f3;
+}
+
+.rbtn-print {
+    margin-left: auto;
+    color: #fff;
+    background: #0d9d6b;
+}
+
+.rbtn-print:hover {
+    background: #0a8559;
+}
+
+/* ----------------------------------------------------------
+   REPORT SHEET
+   ---------------------------------------------------------- */
+
+.report-sheet {
+    padding: 30px 32px;
+    background: #fff;
+    border: 1px solid #d6e5f8;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(30, 70, 120, .04);
+}
+
+.report-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #10437b;
+}
+
+.report-head img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+}
+
+.report-school {
+    margin: 0;
+    color: #7189a8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.report-title {
+    margin: 4px 0;
+    color: #10437b;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.report-sub {
+    margin: 0;
+    color: #7189a8;
+    font-size: 12px;
+}
+
+/* Report details */
+
+.report-meta {
+    margin: 20px 0 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px 20px;
+}
+
+.report-meta span {
+    display: block;
+    margin-bottom: 4px;
+    color: #7189a8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+.report-meta strong {
+    color: #173b68;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Sections */
+
+.report-section {
+    margin-top: 26px;
+}
+
+.report-section h3 {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    color: #10437b;
+    border-bottom: 1px solid #dce9f8;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.report-section h3 small {
+    margin-left: 8px;
+    color: #8296b1;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Summary boxes */
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.report-stat {
+    padding: 13px 14px;
+    background: #f7faff;
+    border: 1px solid #dce9f8;
+    border-radius: 9px;
+}
+
+.report-stat span {
+    display: block;
+    margin-bottom: 6px;
+    color: #7189a8;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.report-stat strong {
+    color: #10437b;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.report-stat.danger {
+    background: #fff4f5;
+    border-color: #ffd0d6;
+}
+
+.report-stat.danger strong {
+    color: #b91c1c;
+}
+
+.report-stat.warn {
+    background: #fff8e7;
+    border-color: #f8df9b;
+}
+
+.report-stat.warn strong {
+    color: #946000;
+}
+
+/* Two tables side by side */
+
+.report-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+}
+
+/* Tables */
+
+.rtable-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dfebf9;
+    border-radius: 9px;
+}
+
+.report-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 12px;
+}
+
+.report-sheet thead {
+    background: #f0f6ff;
+}
+
+.report-sheet th {
+    padding: 12px;
+    color: #244a7d;
+    border-bottom: 1px solid #dce9f8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.report-sheet td {
+    padding: 11px 12px;
+    color: #365778;
+    border-bottom: 1px solid #e8eff8;
+    vertical-align: middle;
+}
+
+.report-sheet tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.report-sheet tbody tr:hover {
+    background: #f5f9ff;
+}
+
+/* Status badges */
+
+.report-sheet .status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.report-sheet .status.borrowed {
+    color: #1764b1;
+    background: #e0efff;
+}
+
+.report-sheet .status.returned {
+    color: #087747;
+    background: #d9f7e8;
+}
+
+.report-sheet .status.overdue {
+    color: #b42318;
+    background: #ffe1e1;
+}
+
+/* Empty and note lines */
+
+.report-empty {
+    margin: 0;
+    padding: 18px;
+    color: #7189a8;
+    background: #f7faff;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.report-note {
+    margin: 10px 0 0;
+    color: #7189a8;
+    font-size: 11px;
+}
+
+.report-foot {
+    margin-top: 28px;
+    padding-top: 14px;
+    color: #7189a8;
+    border-top: 1px solid #dce9f8;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* ----------------------------------------------------------
+   RESPONSIVE
+   ---------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .report-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .report-sheet {
+        padding: 20px 16px;
+    }
+
+    .rf-group,
+    .rf-group input,
+    .rbtn {
+        width: 100%;
+    }
+
+    .rbtn-print {
+        margin-left: 0;
+    }
+
+    .report-title {
+        font-size: 19px;
+    }
+}
+
+/* ----------------------------------------------------------
+   PRINT LAYOUT
+   ---------------------------------------------------------- */
+
+@page {
+    margin: 14mm;
+}
+
+@media print {
+
+    /* Keep only the report itself */
+    .sidebar,
+    .no-print,
+    .topbar,
+    .welcome-banner,
+    .notif {
+        display: none !important;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    .main-content {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    .report-sheet {
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* Keep colours on badges and boxes */
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .report-section {
+        margin-top: 18px;
+    }
+
+    .rtable-wrap {
+        overflow: visible;
+        border-radius: 0;
+    }
+
+    .report-sheet table {
+        font-size: 10px;
+    }
+
+    .report-sheet thead {
+        display: table-header-group;   /* repeat headings on each page */
+    }
+
+    .report-sheet tr,
+    .report-stat {
+        break-inside: avoid;
+    }
+
+    .report-section h3 {
+        break-after: avoid;
+    }
+
+    .report-sheet tbody tr:hover {
+        background: transparent;
+    }
+
+    .report-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,287 @@
+/* ==========================================================
+   admin_borrowings.css
+   Extra styles for the Borrowings page. It is loaded AFTER
+   admin_equipment.css, which provides the shared page header,
+   flash messages, summary cards, tables and modals.
+   ========================================================== */
+
+/* SUMMARY: four cards */
+.summary.four {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.danger-text {
+    color: #b42318 !important;
+}
+
+/* TABS */
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid #d6e5f8;
+    border-radius: 9px;
+    background: white;
+    color: #55718f;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab-btn:hover {
+    background: #f1f6fd;
+}
+
+.tab-btn.active {
+    background: #1976df;
+    border-color: #1976df;
+    color: white;
+}
+
+.tab-count {
+    min-width: 20px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: #fff0cc;
+    color: #946200;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.tab-count.danger {
+    background: #ffe1e1;
+    color: #b42318;
+}
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+/* STATUS BADGES */
+.equipment-panel .status.pending {
+    background: #fff0cc;
+    color: #946200;
+}
+
+.equipment-panel .status.approved,
+.equipment-panel .status.returned {
+    background: #d9f7e8;
+    color: #087747;
+}
+
+.equipment-panel .status.rejected,
+.equipment-panel .status.overdue {
+    background: #ffe1e1;
+    color: #b42318;
+}
+
+.equipment-panel .status.cancelled {
+    background: #edf2f8;
+    color: #49617e;
+}
+
+.equipment-panel .status.borrowed {
+    background: #e0efff;
+    color: #1764b1;
+}
+
+/* TABLE EXTRAS */
+.equipment-panel .purpose {
+    max-width: 220px;
+}
+
+.equipment-panel small.note,
+.equipment-panel small.low-stock {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+}
+
+.equipment-panel small.note {
+    color: #8296b1;
+}
+
+.equipment-panel small.low-stock {
+    color: #b42318;
+    font-weight: 600;
+}
+
+.muted {
+    color: #8ba5c3;
+}
+
+/* ACTION BUTTONS */
+.approve-btn,
+.reject-btn,
+.return-btn {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.approve-btn {
+    background: #d9f7e8;
+    color: #087747;
+}
+
+.approve-btn:hover {
+    background: #bdeed6;
+}
+
+.reject-btn {
+    background: #ffe5e5;
+    color: #c52e2e;
+}
+
+.reject-btn:hover {
+    background: #ffd0d0;
+}
+
+.return-btn {
+    background: #e0efff;
+    color: #1764b1;
+}
+
+.return-btn:hover {
+    background: #c8e1ff;
+}
+
+.danger-btn {
+    background: #d92d20;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.danger-btn:hover {
+    background: #b42318;
+}
+
+/* MODAL SUMMARY LINE */
+.modal-summary {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f1f6fd;
+    color: #365778;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .summary.four {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .summary.four {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================
+   PENALTIES
+   ========================================================== */
+
+/* Penalty status badges */
+.equipment-panel .status.unpaid {
+    background: #ffe1e1;
+    color: #b42318;
+}
+
+.equipment-panel .status.paid {
+    background: #d9f7e8;
+    color: #087747;
+}
+
+.equipment-panel .status.waived {
+    background: #edf2f8;
+    color: #49617e;
+}
+
+/* Penalty buttons */
+.penalty-btn,
+.waive-btn {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.penalty-btn {
+    background: #fff0cc;
+    color: #946200;
+}
+
+.penalty-btn:hover {
+    background: #ffe5a3;
+}
+
+.waive-btn {
+    background: #edf2f8;
+    color: #49617e;
+}
+
+.waive-btn:hover {
+    background: #e0e8f3;
+}
+
+.equipment-panel .actions form {
+    margin: 0;
+}
+
+/* Two fields side by side inside a dialog */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-divider {
+    margin: 22px 0 14px;
+    padding-top: 16px;
+    border-top: 1px solid #edf1f7;
+}
+
+.form-divider strong {
+    display: block;
+    color: #10437b;
+    font-size: 13px;
+}
+
+.form-divider span {
+    display: block;
+    margin-top: 4px;
+    color: #8296b1;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 550px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}

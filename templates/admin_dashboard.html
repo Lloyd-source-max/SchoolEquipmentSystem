@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+    <script id="chartData" type="application/json">{{ chart_data|tojson }}</script>
+    <script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'admin_sidebar.html' %}
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="breadcrumb">
+                Dashboard / <strong>Overview</strong>
+            </div>
+
+            {% include 'admin_topbar_right.html' %}
+        </header>
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PANEL</span>
+                <h1>Welcome, {{ first_name }}!</h1>
+                <p>
+                    Manage user accounts, equipment, borrowing requests,
+                    and school inventory in one place.
+                </p>
+            </div>
+
+            <div class="banner-icon">⌂</div>
+        </section>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-icon blue">♙</div>
+                <span>Total Users</span>
+                <strong>{{ total_users }}</strong>
+                <small>All registered accounts</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon amber">◷</div>
+                <span>Pending Approvals</span>
+                <strong>{{ pending_count }}</strong>
+                <small>Accounts awaiting review</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <span>Approved Accounts</span>
+                <strong>{{ approved_count }}</strong>
+                <small>Authorized accounts</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon red">✕</div>
+                <span>Rejected Accounts</span>
+                <strong>{{ rejected_count }}</strong>
+                <small>Accounts not approved</small>
+            </article>
+
+        </section>
+
+        <!-- GRAPHS -->
+        <section class="charts-grid">
+
+            <article class="panel" id="borrowing-activity">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Borrowing Activity</h2>
+                        <p>Borrowed and returned records over the last six months</p>
+                    </div>
+                    <span class="panel-symbol">↗</span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="borrowingChart"
+                            aria-label="Monthly borrowing activity graph">
+                    </canvas>
+                </div>
+            </article>
+
+            <article class="panel" id="equipment-status">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Equipment Status</h2>
+                        <p>Current equipment inventory distribution</p>
+                    </div>
+                    <span class="panel-symbol">▣</span>
+                </div>
+
+                <div class="equipment-chart-container">
+                    <canvas id="equipmentChart"
+                            aria-label="Equipment status doughnut chart">
+                    </canvas>
+                </div>
+
+                <div class="chart-legend">
+                    <span><i class="dot available"></i> Available</span>
+                    <span><i class="dot borrowed"></i> Borrowed</span>
+                    <span><i class="dot unavailable"></i> Unavailable</span>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- PENDING APPROVALS -->
+        <section class="panel approval-panel" id="pending-approvals">
+            <div class="panel-heading">
+                <div>
+                    <h2>Pending Account Approvals</h2>
+                    <p>Review new registrations before granting access.</p>
+                </div>
+                <span class="badge pending">{{ pending_count }} pending</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Date Registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for user in pending_users %}
+                        <tr>
+                            <td>{{ user.user_id }}</td>
+                            <td>{{ user.first_name }} {{ user.last_name }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                <span class="role-badge">
+                                    {{ user.user_type }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <form method="POST"
+                                          action="{{ url_for('review_account', user_id=user.user_id) }}"
+                                          onsubmit="return confirm('Approve this account?');">
+                                        <input type="hidden"
+                                               name="decision"
+                                               value="Approved">
+                                        <button type="submit"
+                                                class="btn btn-approve">
+                                            ✓ Approve
+                                        </button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('review_account', user_id=user.user_id) }}"
+                                          onsubmit="return confirm('Reject this account?');">
+                                        <input type="hidden"
+                                               name="decision"
+                                               value="Rejected">
+                                        <button type="submit"
+                                                class="btn btn-reject">
+                                            ✕ Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-icon">✓</div>
+                                    <strong>All caught up!</strong>
+                                    <p>There are no pending accounts to review.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RECENT REGISTRATIONS -->
+        <section class="panel accounts-panel" id="recent-registrations">
+            <div class="panel-heading">
+                <div>
+                    <h2>Recent Registrations</h2>
+                    <p>Latest accounts registered in the system.</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Date Registered</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for user in recent_users %}
+                        <tr>
+                            <td>{{ user.user_id }}</td>
+                            <td>{{ user.first_name }} {{ user.last_name }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                <span class="role-badge">
+                                    {{ user.user_type }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.status == 'Approved' %}
+                                    <span class="badge approved">Approved</span>
+                                {% elif user.status == 'Rejected' %}
+                                    <span class="badge rejected">Rejected</span>
+                                {% else %}
+                                    <span class="badge pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.created_at }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">No registered accounts yet.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <span>© 2026 School Equipment Borrowing System</span>
+            <span>Camiguin Polytechnic State College</span>
+        </footer>
+
+    </main>
+</div>
+
+<!-- Chart data and chart script -->
+<script id="chartData" type="application/json">{{ chart_data|tojson }}</script>
+<script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+
+</body>
+</html>

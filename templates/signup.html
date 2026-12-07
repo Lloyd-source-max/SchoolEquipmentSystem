@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <section class="auth-card signup-card">
+
+            <div class="university-logo-frame">
+                <img
+                    src="{{ url_for('static', filename='images/logo.png') }}"
+                    alt="Camiguin Polytechnic State College"
+                    class="university-logo"
+                >
+            </div>
+
+            <p class="system-label">
+                SCHOOL EQUIPMENT BORROWING SYSTEM
+            </p>
+
+            <header class="login-header">
+                <h1>Create Account</h1>
+                <p>Register and wait for administrator approval.</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form action="{{ url_for('signup') }}"
+                  method="POST"
+                  id="signupForm">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input
+                            type="text"
+                            id="first_name"
+                            name="first_name"
+                            placeholder="First name"
+                            autocomplete="given-name"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input
+                            type="text"
+                            id="last_name"
+                            name="last_name"
+                            placeholder="Last name"
+                            autocomplete="family-name"
+                            required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Create a username"
+                        autocomplete="username"
+                        minlength="3"
+                        required>
+                </div>
+                
+                <!-- USER TYPE -->
+                <div class="form-group">
+                    <label for="user_type">Account Type</label>
+
+                    <select id="user_type" name="user_type" required>
+                        <option value="" disabled selected>Select account type</option>
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+
+                    <small class="field-help">
+                        Your account must be approved before you can log in.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required>
+                    <small id="passwordMessage" class="field-message"></small>
+                </div>
+
+                <button type="submit" class="login-button">
+                    <span>Create Account</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+
+            <div class="signup-link">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </div>
+
+            <div class="security-note">
+                <span aria-hidden="true">🔒</span>
+                Your account information is protected.
+            </div>
+
+        </section>
+
+        <footer class="auth-footer">
+            © 2026 School Equipment Borrowing System
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

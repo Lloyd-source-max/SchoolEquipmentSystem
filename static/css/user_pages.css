@@ -1,0 +1,122 @@
+/* =========================================
+   user_pages.css
+   Extras for My Requests, My Borrowings and Notifications.
+   Load it AFTER user.css.
+========================================= */
+
+/* FILTER CHIPS */
+
+.filter-bar {
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    padding: 8px 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #526b88;
+    background: #fff;
+    border: 1px solid #d6e5f6;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.chip:hover {
+    background: var(--blue-light);
+}
+
+.chip.active {
+    color: #fff;
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+.chip-count {
+    min-width: 19px;
+    padding: 1px 6px;
+    color: #1d4e9e;
+    background: #e0edff;
+    border-radius: 20px;
+    font-size: 10px;
+    text-align: center;
+}
+
+.chip.active .chip-count {
+    color: var(--blue);
+    background: #fff;
+}
+
+/* TABLE EXTRAS */
+
+.badge.cancelled {
+    color: #49617e;
+    background: #edf2f8;
+}
+
+.table-note {
+    display: block;
+    margin-top: 5px;
+    color: #8093aa;
+    font-size: 10px;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.cell-wrap {
+    min-width: 160px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.penalty-amount {
+    color: #b91c1c;
+    font-weight: 800;
+}
+
+.muted {
+    color: #9bb0c9;
+}
+
+.muted-label {
+    color: #8093aa;
+    font-size: 11px;
+}
+
+/* BUTTONS */
+
+.btn-soft-danger {
+    min-height: 32px;
+    padding: 7px 12px;
+    color: #c52e2e;
+    background: #ffe5e5;
+}
+
+.btn-soft-danger:hover {
+    background: #ffd0d0;
+}
+
+.empty-state .btn {
+    margin-top: 16px;
+}
+
+.panel-header .text-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .panel-header {
+        flex-wrap: wrap;
+    }
+}
+
+/* PENALTY NOTIFICATIONS */
+
+.notification-icon.penalty-icon {
+    color: #b91c1c;
+    background: #fee2e2;
+}

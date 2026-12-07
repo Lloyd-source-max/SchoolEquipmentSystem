@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Borrowings Management | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <!-- Shared page styles (page header, flash, summary, tables, modals, forms) -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_equipment.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_borrowings.css') }}">
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'admin_sidebar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                Dashboard / <strong>Borrowings</strong>
+            </div>
+
+            {% include 'admin_topbar_right.html' %}
+
+        </header>
+
+
+        <!-- PAGE BANNER -->
+        <section class="welcome-banner">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PANEL</span>
+                <h1>Borrowings Management</h1>
+                <p>Review requests, track borrowed equipment, record returns, and manage penalties.</p>
+            </div>
+
+            <div class="banner-icon">▤</div>
+        </section>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary four">
+
+            <div class="summary-card">
+                <p>Pending Requests</p>
+                <h2>{{ counts.pending_requests }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Currently Borrowed</p>
+                <h2>{{ counts.active_borrowings }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Overdue</p>
+                <h2 class="danger-text">{{ counts.overdue_borrowings }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Unpaid Penalties</p>
+                <h2 {% if counts.unpaid_penalties > 0 %}class="danger-text"{% endif %}>
+                    &#8369;{{ '%.2f'|format(counts.unpaid_amount) }}
+                </h2>
+            </div>
+
+        </section>
+
+
+        {# Which tab opens first: ?tab=... wins, otherwise requests if any are waiting #}
+        {% set tab_arg = request.args.get('tab') %}
+        {% if tab_arg == 'penalties' %}
+            {% set default_tab = 'penaltiesPanel' %}
+        {% elif tab_arg == 'borrowings' %}
+            {% set default_tab = 'borrowingsPanel' %}
+        {% elif tab_arg == 'requests' %}
+            {% set default_tab = 'requestsPanel' %}
+        {% elif counts.pending_requests > 0 %}
+            {% set default_tab = 'requestsPanel' %}
+        {% else %}
+            {% set default_tab = 'borrowingsPanel' %}
+        {% endif %}
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button type="button"
+                    class="tab-btn {% if default_tab == 'requestsPanel' %}active{% endif %}"
+                    data-tab="requestsPanel">
+                Borrowing Requests
+                {% if counts.pending_requests > 0 %}
+                    <span class="tab-count">{{ counts.pending_requests }}</span>
+                {% endif %}
+            </button>
+
+            <button type="button"
+                    class="tab-btn {% if default_tab == 'borrowingsPanel' %}active{% endif %}"
+                    data-tab="borrowingsPanel">
+                Borrowed Equipment
+                {% if counts.overdue_borrowings > 0 %}
+                    <span class="tab-count danger">{{ counts.overdue_borrowings }}</span>
+                {% endif %}
+            </button>
+
+            <button type="button"
+                    class="tab-btn {% if default_tab == 'penaltiesPanel' %}active{% endif %}"
+                    data-tab="penaltiesPanel">
+                Penalties
+                {% if counts.unpaid_penalties > 0 %}
+                    <span class="tab-count danger">{{ counts.unpaid_penalties }}</span>
+                {% endif %}
+            </button>
+        </div>
+
+
+        <!-- ======================================== -->
+        <!-- BORROWING REQUESTS                       -->
+        <!-- ======================================== -->
+        <section class="equipment-panel tab-panel {% if default_tab == 'requestsPanel' %}active{% endif %}"
+                 id="requestsPanel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Borrowing Requests</h2>
+                    <p>Approve or reject equipment requests submitted by users.</p>
+                </div>
+            </div>
+
+            <input type="text"
+                   class="search-box table-search"
+                   data-target="#requestsTable"
+                   placeholder="Search requests...">
+
+            <div class="table-container">
+                <table id="requestsTable">
+
+                    <thead>
+                        <tr>
+                            <th>Requested By</th>
+                            <th>Equipment</th>
+                            <th>Qty</th>
+                            <th>Purpose</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Date Requested</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for r in request_list %}
+                        <tr>
+
+                            <td>
+                                <strong>{{ r.first_name }} {{ r.last_name }}</strong>
+                            </td>
+
+                            <td>{{ r.equipment_name }}</td>
+
+                            <td>
+                                {{ r.quantity }}
+                                {% if r.status == 'Pending' and r.quantity > r.available_quantity %}
+                                    <small class="low-stock">Only {{ r.available_quantity }} in stock</small>
+                                {% endif %}
+                            </td>
+
+                            <td class="purpose">{{ r.purpose }}</td>
+
+                            <td>{{ r.approved_due_date or r.requested_due_date }}</td>
+
+                            <td>
+                                <span class="status {{ r.status|lower }}">{{ r.status }}</span>
+                                {% if r.admin_note %}
+                                    <small class="note">{{ r.admin_note }}</small>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ r.created_at }}</td>
+
+                            <td>
+                                {% if r.status == 'Pending' %}
+                                <div class="actions">
+
+                                    <button type="button"
+                                            class="approve-btn"
+                                            data-action="{{ url_for('review_borrow_request', request_id=r.request_id) }}"
+                                            data-user="{{ r.first_name }} {{ r.last_name }}"
+                                            data-equipment="{{ r.equipment_name }}"
+                                            data-quantity="{{ r.quantity }}"
+                                            data-due="{{ r.requested_due_date }}"
+                                            onclick="openApproveModal(this)">
+                                        Approve
+                                    </button>
+
+                                    <button type="button"
+                                            class="reject-btn"
+                                            data-action="{{ url_for('review_borrow_request', request_id=r.request_id) }}"
+                                            data-user="{{ r.first_name }} {{ r.last_name }}"
+                                            data-equipment="{{ r.equipment_name }}"
+                                            onclick="openRejectModal(this)">
+                                        Reject
+                                    </button>
+
+                                </div>
+                                {% else %}
+                                    <span class="muted">Reviewed</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No borrowing requests yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- ======================================== -->
+        <!-- BORROWED EQUIPMENT                       -->
+        <!-- ======================================== -->
+        <section class="equipment-panel tab-panel {% if default_tab == 'borrowingsPanel' %}active{% endif %}"
+                 id="borrowingsPanel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Borrowed Equipment</h2>
+                    <p>Track what is out, record returns, and add penalties when needed.</p>
+                </div>
+            </div>
+
+            <input type="text"
+                   class="search-box table-search"
+                   data-target="#borrowingsTable"
+                   placeholder="Search borrowings...">
+
+            <div class="table-container">
+                <table id="borrowingsTable">
+
+                    <thead>
+                        <tr>
+                            <th>Borrower</th>
+                            <th>Equipment</th>
+                            <th>Qty</th>
+                            <th>Date Borrowed</th>
+                            <th>Due Date</th>
+                            <th>Returned</th>
+                            <th>Status</th>
+                            <th>Penalty</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for b in borrowing_list %}
+                        <tr>
+
+                            <td>
+                                <strong>{{ b.first_name }} {{ b.last_name }}</strong>
+                            </td>
+
+                            <td>{{ b.equipment_name }}</td>
+
+                            <td>{{ b.quantity }}</td>
+
+                            <td>{{ b.borrowed_at }}</td>
+
+                            <td>{{ b.due_date }}</td>
+
+                            <td>
+                                {% if b.returned_at %}
+                                    {{ b.returned_at }}
+                                    {% if b.return_condition %}
+                                        <small class="note">Condition: {{ b.return_condition }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="muted">&mdash;</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="status {{ b.status|lower }}">{{ b.status }}</span>
+                            </td>
+
+                            <td>
+                                {% if b.penalty_total > 0 %}
+                                    <strong class="{% if b.penalty_unpaid > 0 %}danger-text{% endif %}">
+                                        &#8369;{{ '%.2f'|format(b.penalty_total) }}
+                                    </strong>
+                                    <small class="note">
+                                        {% if b.penalty_unpaid > 0 %}Unpaid{% else %}Settled{% endif %}
+                                    </small>
+                                {% else %}
+                                    <span class="muted">&mdash;</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="actions">
+
+                                    {% if b.status != 'Returned' %}
+                                        <button type="button"
+                                                class="return-btn"
+                                                data-action="{{ url_for('return_borrowing', borrowing_id=b.borrowing_id) }}"
+                                                data-user="{{ b.first_name }} {{ b.last_name }}"
+                                                data-equipment="{{ b.equipment_name }}"
+                                                data-quantity="{{ b.quantity }}"
+                                                onclick="openReturnModal(this)">
+                                            Mark Returned
+                                        </button>
+                                    {% endif %}
+
+                                    <button type="button"
+                                            class="penalty-btn"
+                                            data-action="{{ url_for('add_penalty', borrowing_id=b.borrowing_id) }}"
+                                            data-user="{{ b.first_name }} {{ b.last_name }}"
+                                            data-equipment="{{ b.equipment_name }}"
+                                            onclick="openPenaltyModal(this)">
+                                        + Penalty
+                                    </button>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9" class="empty">
+                                No borrowing records yet. Approved requests will appear here.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- ======================================== -->
+        <!-- PENALTIES                                -->
+        <!-- ======================================== -->
+        <section class="equipment-panel tab-panel {% if default_tab == 'penaltiesPanel' %}active{% endif %}"
+                 id="penaltiesPanel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Penalties</h2>
+                    <p>
+                        Mark a penalty as paid once the student settles it, or waive it.
+                        To add a new penalty, use <strong>+ Penalty</strong> on the Borrowed Equipment tab.
+                    </p>
+                </div>
+            </div>
+
+            <input type="text"
+                   class="search-box table-search"
+                   data-target="#penaltiesTable"
+                   placeholder="Search penalties...">
+
+            <div class="table-container">
+                <table id="penaltiesTable">
+
+                    <thead>
+                        <tr>
+                            <th>Borrower</th>
+                            <th>Equipment</th>
+                            <th>Amount</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Date Imposed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for p in penalty_list %}
+                        <tr>
+
+                            <td>
+                                <strong>{{ p.first_name }} {{ p.last_name }}</strong>
+                            </td>
+
+                            <td>{{ p.equipment_name }}</td>
+
+                            <td>
+                                <strong>&#8369;{{ '%.2f'|format(p.amount) }}</strong>
+                            </td>
+
+                            <td class="purpose">{{ p.reason }}</td>
+
+                            <td>
+                                <span class="status {{ p.status|lower }}">{{ p.status }}</span>
+                            </td>
+
+                            <td>{{ p.imposed_at[:10] }}</td>
+
+                            <td>
+                                {% if p.status == 'Unpaid' %}
+                                <div class="actions">
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_penalty_status', penalty_id=p.penalty_id) }}"
+                                          onsubmit="return confirm('Mark this penalty as paid?');">
+                                        <input type="hidden" name="status" value="Paid">
+                                        <button type="submit" class="approve-btn">Mark Paid</button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_penalty_status', penalty_id=p.penalty_id) }}"
+                                          onsubmit="return confirm('Waive this penalty? The student will no longer owe it.');">
+                                        <input type="hidden" name="status" value="Waived">
+                                        <button type="submit" class="waive-btn">Waive</button>
+                                    </form>
+
+                                </div>
+                                {% else %}
+                                    <span class="muted">Settled</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No penalties yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- APPROVE MODAL -->
+<div class="modal" id="approveModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Approve Request</h2>
+            <button type="button" class="close-btn" onclick="closeModals()">×</button>
+        </div>
+
+        <form method="POST" id="approveForm">
+
+            <input type="hidden" name="decision" value="Approved">
+
+            <p class="modal-summary" id="approveSummary"></p>
+
+            <div class="form-group">
+                <label>Return Date *</label>
+                <input type="date"
+                       name="approved_due_date"
+                       id="approveDueDate"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Note to Borrower (Optional)</label>
+                <textarea name="admin_note"
+                          placeholder="e.g. Please return to the laboratory office."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="closeModals()">
+                    Cancel
+                </button>
+                <button type="submit" class="save-btn">
+                    Approve Request
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- REJECT MODAL -->
+<div class="modal" id="rejectModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Reject Request</h2>
+            <button type="button" class="close-btn" onclick="closeModals()">×</button>
+        </div>
+
+        <form method="POST" id="rejectForm">
+
+            <input type="hidden" name="decision" value="Rejected">
+
+            <p class="modal-summary" id="rejectSummary"></p>
+
+            <div class="form-group">
+                <label>Reason for Rejection *</label>
+                <textarea name="admin_note"
+                          required
+                          placeholder="Explain why this request is being rejected."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="closeModals()">
+                    Cancel
+                </button>
+                <button type="submit" class="danger-btn">
+                    Reject Request
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- RETURN MODAL -->
+<div class="modal" id="returnModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Record Return</h2>
+            <button type="button" class="close-btn" onclick="closeModals()">×</button>
+        </div>
+
+        <form method="POST" id="returnForm">
+
+            <p class="modal-summary" id="returnSummary"></p>
+
+            <div class="form-group">
+                <label>Condition of Returned Equipment *</label>
+                <select name="return_condition" required>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Needs Repair">Needs Repair</option>
+                </select>
+            </div>
+
+            <div class="form-divider">
+                <strong>Penalty (optional)</strong>
+                <span>Late, damaged or lost? Add a penalty now. Leave the amount empty for none.</span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Amount (&#8369;)</label>
+                    <input type="number"
+                           name="penalty_amount"
+                           id="returnPenaltyAmount"
+                           min="0.01"
+                           max="100000"
+                           step="0.01"
+                           placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Reason</label>
+                    <input type="text"
+                           name="penalty_reason"
+                           id="returnPenaltyReason"
+                           maxlength="200"
+                           placeholder="e.g. Returned 3 days late">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="closeModals()">
+                    Cancel
+                </button>
+                <button type="submit" class="save-btn">
+                    Confirm Return
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- PENALTY MODAL -->
+<div class="modal" id="penaltyModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Add Penalty</h2>
+            <button type="button" class="close-btn" onclick="closeModals()">×</button>
+        </div>
+
+        <form method="POST" id="penaltyForm">
+
+            <p class="modal-summary" id="penaltySummary"></p>
+
+            <div class="form-group">
+                <label>Quick Reason</label>
+                <select id="penaltyPreset">
+                    <option value="">Choose a reason...</option>
+                    <option value="Late return">Late return</option>
+                    <option value="Damaged equipment">Damaged equipment</option>
+                    <option value="Lost equipment">Lost equipment</option>
+                    <option value="other">Other (type below)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Reason / Details *</label>
+                <textarea name="reason"
+                          id="penaltyReason"
+                          maxlength="200"
+                          required
+                          placeholder="Explain why the penalty is being added."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (&#8369;) *</label>
+                <input type="number"
+                       name="amount"
+                       id="penaltyAmount"
+                       min="0.01"
+                       max="100000"
+                       step="0.01"
+                       required
+                       placeholder="0.00">
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="closeModals()">
+                    Cancel
+                </button>
+                <button type="submit" class="danger-btn">
+                    Add Penalty
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<script src="{{ url_for('static', filename='js/admin_borrowings.js') }}"></script>
+
+</body>
+</html>

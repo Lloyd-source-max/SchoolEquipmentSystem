@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user_pages.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'user_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">
+                    Dashboard / <strong>Notifications</strong>
+                </p>
+
+                <h1>Notifications</h1>
+                <p>Updates about your borrowing requests and returns.</p>
+            </div>
+
+            {% include 'user_topbar_actions.html' %}
+        </header>
+
+        <!-- NOTIFICATIONS -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <h3>All Notifications</h3>
+                <span class="muted-label">Opening this page marks everything as read</span>
+            </div>
+
+            <div class="panel-body">
+
+                {% if notifications %}
+
+                <div class="notification-list">
+                    {% for n in notifications %}
+                        <div class="notification-item {% if not n.is_read %}unread{% endif %}">
+
+                            <div class="notification-icon {% if n.notification_type == 'Penalty' %}penalty-icon{% endif %}" aria-hidden="true">
+                                {% if n.notification_type == 'Request' %}◷
+                                {% elif n.notification_type == 'Return' %}✓
+                                {% elif n.notification_type == 'Penalty' %}!
+                                {% else %}♧{% endif %}
+                            </div>
+
+                            <div class="notification-body">
+                                <p>{{ n.message }}</p>
+                                <small class="js-time" data-utc="{{ n.created_at }}">{{ n.created_at }}</small>
+                            </div>
+
+                            {% if not n.is_read %}
+                                <span class="unread-dot" title="New"></span>
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">♧</div>
+                    <strong>No notifications yet</strong>
+                    <p>
+                        You will be notified here when the administrator
+                        reviews your requests or records a return.
+                    </p>
+                </div>
+
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <span>© 2026 School Equipment Borrowing System</span>
+            <span>Camiguin Polytechnic State College</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/user_pages.js') }}"></script>
+
+</body>
+</html>

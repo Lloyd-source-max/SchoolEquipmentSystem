@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+           
+            <div class="university-logo-frame">
+                <img
+                    src="{{ url_for('static', filename='images/logo.png') }}"
+                    alt="Camiguin Polytechnic State College"
+                    class="university-logo"
+                >
+            </div>
+
+
+            <p class="system-label">
+                SCHOOL EQUIPMENT BORROWING SYSTEM
+            </p>
+
+            <header class="login-header">
+                <h1>Welcome Back</h1>
+                <p>Sign in to access your account.</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}"
+                  method="POST"
+                  id="loginForm">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-button" id="loginButton">
+                    <span>Sign In</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+
+            <div class="signup-link">
+                Don't have an account?
+                <a href="{{ url_for('signup') }}">Create an account</a>
+            </div>
+
+            <div class="security-note">
+                <span aria-hidden="true">🔒</span>
+                Your account information is protected.
+            </div>
+
+        </section>
+
+        <footer class="auth-footer">
+            © 2026 School Equipment Borrowing System
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

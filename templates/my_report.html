@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Borrowing Report | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user_pages.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user_report.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'user_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar no-print">
+            <div>
+                <p class="breadcrumb">
+                    Dashboard / <strong>My Report</strong>
+                </p>
+
+                <h1>My Report</h1>
+                <p>Your borrowing history and summary. Print it or save it as a PDF.</p>
+            </div>
+
+            {% include 'user_topbar_actions.html' %}
+        </header>
+
+        <!-- FILTER + PRINT (not printed) -->
+        <section class="panel no-print">
+            <div class="panel-body">
+                <form method="GET"
+                      action="{{ url_for('my_report') }}"
+                      class="report-filter">
+
+                    <div class="form-group">
+                        <label for="from">From</label>
+                        <input type="date" id="from" name="from" value="{{ date_from }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="to">To</label>
+                        <input type="date" id="to" name="to" value="{{ date_to }}">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Apply</button>
+
+                    {% if date_from or date_to %}
+                        <a class="btn btn-light" href="{{ url_for('my_report') }}">Clear</a>
+                    {% endif %}
+
+                    <button type="button"
+                            class="btn btn-print"
+                            onclick="window.print()">
+                        Print / Save as PDF
+                    </button>
+
+                </form>
+            </div>
+        </section>
+
+
+        <!-- ============================================ -->
+        <!-- THE REPORT (this is what gets printed)       -->
+        <!-- ============================================ -->
+        <article class="panel report-sheet">
+
+            <!-- Report heading -->
+            <header class="report-head">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt=""
+                     onerror="this.style.display='none'">
+
+                <div>
+                    <p class="report-school">Camiguin Polytechnic State College</p>
+                    <h2 class="report-title">Equipment Borrowing Report</h2>
+                    <p class="report-sub">School Equipment Borrowing System</p>
+                </div>
+            </header>
+
+            <!-- Student details -->
+            <section class="report-meta">
+                <div>
+                    <span>Student</span>
+                    <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+                </div>
+
+                <div>
+                    <span>User ID</span>
+                    <strong>{{ student.user_id }}</strong>
+                </div>
+
+                <div>
+                    <span>Username</span>
+                    <strong>{{ student.username }}</strong>
+                </div>
+
+                <div>
+                    <span>Period covered</span>
+                    <strong>{{ period }}</strong>
+                </div>
+
+                <div>
+                    <span>Date generated</span>
+                    <strong>{{ report_date }}</strong>
+                </div>
+            </section>
+
+            <!-- Summary -->
+            <section class="report-section">
+                <h3>Summary</h3>
+
+                <div class="report-stats">
+
+                    <div class="report-stat">
+                        <span>Requests submitted</span>
+                        <strong>{{ summary.requests_total }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Approved</span>
+                        <strong>{{ summary.requests_approved }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Pending / Rejected / Cancelled</span>
+                        <strong>{{ summary.requests_pending }} / {{ summary.requests_rejected }} / {{ summary.requests_cancelled }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Times borrowed</span>
+                        <strong>{{ summary.borrowings_total }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Total items borrowed</span>
+                        <strong>{{ summary.items_total }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Returned</span>
+                        <strong>{{ summary.returned }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Still borrowed</span>
+                        <strong>{{ summary.active }}</strong>
+                    </div>
+
+                    <div class="report-stat {% if summary.overdue > 0 %}danger{% endif %}">
+                        <span>Overdue now</span>
+                        <strong>{{ summary.overdue }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Returned late</span>
+                        <strong>{{ summary.returned_late }}</strong>
+                    </div>
+
+                    <div class="report-stat {% if summary.penalty_unpaid > 0 %}danger{% endif %}">
+                        <span>Penalties (unpaid / total)</span>
+                        <strong>&#8369;{{ '%.2f'|format(summary.penalty_unpaid) }} / &#8369;{{ '%.2f'|format(summary.penalty_total) }}</strong>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Borrowing history -->
+            <section class="report-section">
+                <h3>Borrowing History</h3>
+
+                {% if borrowings %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Qty</th>
+                                <th>Borrowed</th>
+                                <th>Due</th>
+                                <th>Returned</th>
+                                <th>Condition</th>
+                                <th>Status</th>
+                                <th>Penalty</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for b in borrowings %}
+                            <tr>
+                                <td><strong>{{ b.equipment_name }}</strong></td>
+                                <td>{{ b.quantity }}</td>
+                                <td><span class="js-time" data-format="date" data-utc="{{ b.borrowed_at }}">{{ b.borrowed_at[:10] }}</span></td>
+                                <td>{{ b.due_date }}</td>
+                                <td>
+                                    {% if b.returned_at %}
+                                        <span class="js-time" data-format="date" data-utc="{{ b.returned_at }}">{{ b.returned_at[:10] }}</span>
+                                    {% else %}
+                                        &mdash;
+                                    {% endif %}
+                                </td>
+                                <td>{{ b.return_condition or '—' }}</td>
+                                <td>
+                                    {% if b.status == 'Overdue' %}
+                                        <span class="status status-overdue">Overdue</span>
+                                    {% elif b.status == 'Returned' %}
+                                        <span class="status status-active">Returned</span>
+                                    {% else %}
+                                        <span class="status status-info">Borrowed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if b.penalty_total > 0 %}
+                                        &#8369;{{ '%.2f'|format(b.penalty_total) }}
+                                    {% else %}
+                                        &mdash;
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="report-empty">No borrowing records for this period.</p>
+                {% endif %}
+            </section>
+
+            <!-- Requests -->
+            <section class="report-section">
+                <h3>Request History</h3>
+
+                {% if requests_list %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Qty</th>
+                                <th>Purpose</th>
+                                <th>Requested</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for r in requests_list %}
+                            <tr>
+                                <td><strong>{{ r.equipment_name }}</strong></td>
+                                <td>{{ r.quantity }}</td>
+                                <td class="cell-wrap">{{ r.purpose }}</td>
+                                <td><span class="js-time" data-format="date" data-utc="{{ r.created_at }}">{{ r.created_at[:10] }}</span></td>
+                                <td>{{ r.approved_due_date or r.requested_due_date }}</td>
+                                <td><span class="badge {{ r.status|lower }}">{{ r.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="report-empty">No requests for this period.</p>
+                {% endif %}
+            </section>
+
+            <footer class="report-foot">
+                Generated by the School Equipment Borrowing System on {{ report_date }}.
+            </footer>
+
+        </article>
+
+        <!-- FOOTER (not printed) -->
+        <footer class="dashboard-footer no-print">
+            <span>© 2026 School Equipment Borrowing System</span>
+            <span>Camiguin Polytechnic State College</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/user_pages.js') }}"></script>
+
+</body>
+</html>

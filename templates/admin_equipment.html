@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Equipment Management | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_equipment.css') }}">
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'admin_sidebar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                Dashboard / <strong>Equipment Management</strong>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">
+                    {{ first_name[:1]|upper }}
+                </div>
+
+                <div>
+                    <strong>Welcome, {{ first_name }}!</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- PAGE BANNER -->
+        <section class="welcome-banner">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PANEL</span>
+                <h1>Equipment Management</h1>
+                <p>Manage, monitor, and organize your computer laboratory equipment.</p>
+            </div>
+
+            <div class="banner-icon">▣</div>
+        </section>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary">
+
+            <div class="summary-card">
+                <p>Total Equipment Types</p>
+                <h2>{{ total_equipment_types }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Equipment Stock</p>
+                <h2>{{ total_stock }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- EQUIPMENT INVENTORY -->
+        <section class="equipment-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>Equipment Inventory</h2>
+                    <p>View and manage all registered laboratory equipment.</p>
+                </div>
+
+                <button class="add-btn"
+                        type="button"
+                        onclick="openAddModal()">
+                    + Add Equipment
+                </button>
+
+            </div>
+
+
+            <!-- SEARCH -->
+            <input
+                type="text"
+                id="searchEquipment"
+                class="search-box"
+                placeholder="Search equipment..."
+            >
+
+
+            <!-- EQUIPMENT TABLE -->
+            <div class="table-container">
+
+                <table id="equipmentTable">
+
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Equipment Name</th>
+                            <th>Description</th>
+                            <th>Quantity</th>
+                            <th>Condition</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in equipment %}
+
+                        <tr>
+
+                            <td>
+                                {% if item.image_filename %}
+                                    <img
+                                        class="equipment-image"
+                                        src="{{ url_for('static', filename='images/equipment/' ~ item.image_filename) }}"
+                                        alt="{{ item.name }}"
+                                    >
+                                {% else %}
+                                    <div class="no-image">No Image</div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>{{ item.name }}</strong>
+                            </td>
+
+                            <td>
+                                {{ item.description or 'No description' }}
+                            </td>
+
+                            <td>{{ item.quantity }}</td>
+
+                            <td class="condition">
+                                {{ item.condition }}
+                            </td>
+
+                            <td>
+                                {% if item.status == 'Active' %}
+                                    <span class="status active">Active</span>
+                                {% else %}
+                                    <span class="status inactive">{{ item.status }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="actions">
+
+                                    <!-- EDIT -->
+                                    <button
+                                        type="button"
+                                        class="edit-btn"
+                                        data-id="{{ item.equipment_id }}"
+                                        data-name="{{ item.name }}"
+                                        data-description="{{ item.description or '' }}"
+                                        data-quantity="{{ item.quantity }}"
+                                        data-condition="{{ item.condition }}"
+                                        onclick="openEditModal(this)"
+                                    >
+                                        Edit
+                                    </button>
+
+                                    <!-- DELETE -->
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('delete_equipment', equipment_id=item.equipment_id) }}"
+                                        class="delete-form"
+                                        data-name="{{ item.name }}"
+                                    >
+                                        <button type="submit" class="delete-btn">
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No equipment records found.
+                                Click Add Equipment to register your first equipment.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ADD EQUIPMENT MODAL -->
+<div class="modal" id="addModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Add Equipment</h2>
+
+            <button type="button"
+                    class="close-btn"
+                    onclick="closeModals()">×</button>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('admin_equipment') }}"
+              enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label>Equipment Name *</label>
+                <input type="text"
+                       name="name"
+                       required
+                       placeholder="Enter equipment name">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description"
+                          placeholder="Enter equipment description"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity *</label>
+                <input type="number"
+                       name="quantity"
+                       min="0"
+                       max="10000"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Equipment Condition *</label>
+                <select name="condition" required>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Needs Repair">Needs Repair</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Equipment Image</label>
+                <input type="file"
+                       name="image"
+                       accept=".jpg,.jpeg,.png,.webp">
+            </div>
+
+            <div class="form-actions">
+
+                <button type="button"
+                        class="cancel-btn"
+                        onclick="closeModals()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-btn">
+                    Save Equipment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- EDIT EQUIPMENT MODAL -->
+<div class="modal" id="editModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Edit Equipment</h2>
+
+            <button type="button"
+                    class="close-btn"
+                    onclick="closeModals()">×</button>
+        </div>
+
+        <form method="POST"
+              id="editForm"
+              enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label>Equipment Name *</label>
+                <input type="text"
+                       name="name"
+                       id="editName"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description"
+                          id="editDescription"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity *</label>
+                <input type="number"
+                       name="quantity"
+                       id="editQuantity"
+                       min="0"
+                       max="10000"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Equipment Condition *</label>
+                <select name="condition"
+                        id="editCondition"
+                        required>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Needs Repair">Needs Repair</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Replace Equipment Image (Optional)</label>
+                <input type="file"
+                       name="image"
+                       accept=".jpg,.jpeg,.png,.webp">
+            </div>
+
+            <div class="form-actions">
+
+                <button type="button"
+                        class="cancel-btn"
+                        onclick="closeModals()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-btn">
+                    Update Equipment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/admin_equipment.js') }}"></script>
+
+</body>
+</html>

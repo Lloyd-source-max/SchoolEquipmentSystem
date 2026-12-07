@@ -1,0 +1,378 @@
+/* ==========================================================
+   admin_equipment.css
+   Styles ONLY for the Equipment Management page.
+   Shared styles (sidebar, topbar, body, layout) live in admin.css.
+   ========================================================== */
+
+/* Form controls use the same font as the rest of the page */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* PAGE HEADER (no longer used; pages use .welcome-banner from admin.css) */
+.page-header {
+    background: linear-gradient(110deg, #e4f1ff, #cfe5fb);
+    border: 1px solid #b8d7fb;
+    border-radius: 14px;
+    padding: 28px 30px;
+    margin-bottom: 25px;
+}
+
+.page-header span {
+    color: #1976df;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.page-header h1 {
+    margin-top: 9px;
+    font-size: 29px;
+    color: #10437b;
+}
+
+.page-header p {
+    margin-top: 9px;
+    font-size: 13px;
+    color: #54769e;
+}
+
+/* FLASH MESSAGES */
+.flash {
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.flash.success {
+    background: #d9f7e8;
+    color: #087747;
+}
+
+.flash.error {
+    background: #ffe1e1;
+    color: #b42318;
+}
+
+.flash.warning {
+    background: #fff0cc;
+    color: #946200;
+}
+
+/* SUMMARY */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.summary-card {
+    background: white;
+    border: 1px solid #d6e5f8;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(30, 70, 120, .04);
+}
+
+.summary-card p {
+    color: #7189a8;
+    font-size: 12px;
+}
+
+.summary-card h2 {
+    margin-top: 8px;
+    font-size: 28px;
+    color: #10437b;
+}
+
+/* EQUIPMENT PANEL */
+.equipment-panel {
+    background: white;
+    border: 1px solid #d6e5f8;
+    border-radius: 13px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(30, 70, 120, .04);
+}
+
+.equipment-panel .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.equipment-panel .panel-header h2 {
+    font-size: 19px;
+    color: #10437b;
+}
+
+.equipment-panel .panel-header p {
+    font-size: 12px;
+    color: #8296b1;
+    margin-top: 5px;
+}
+
+.add-btn {
+    background: #1976df;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background: #105cac;
+}
+
+/* SEARCH */
+.search-box {
+    width: 100%;
+    max-width: 350px;
+    padding: 11px 14px;
+    border: 1px solid #d4e1f0;
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.search-box:focus {
+    border-color: #1976df;
+}
+
+/* TABLE (scoped so it cannot affect other pages) */
+.equipment-panel .table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.equipment-panel table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.equipment-panel th {
+    background: #f1f6fd;
+    color: #55718f;
+    text-align: left;
+    padding: 14px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.equipment-panel td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f7;
+    font-size: 12px;
+    color: #365778;
+}
+
+.equipment-panel tr:hover td {
+    background: #f9fbff;
+}
+
+.equipment-image {
+    width: 55px;
+    height: 48px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: #edf4fc;
+}
+
+.no-image {
+    width: 55px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: #edf4fc;
+    color: #8ba5c3;
+    font-size: 10px;
+}
+
+.equipment-panel .status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.equipment-panel .status.active {
+    background: #d9f7e8;
+    color: #087747;
+}
+
+.equipment-panel .status.inactive {
+    background: #ffe1e1;
+    color: #b42318;
+}
+
+.equipment-panel .condition {
+    font-weight: 600;
+}
+
+.equipment-panel .actions {
+    display: flex;
+    gap: 7px;
+}
+
+.edit-btn,
+.delete-btn {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #e0efff;
+    color: #1764b1;
+}
+
+.delete-btn {
+    background: #ffe5e5;
+    color: #c52e2e;
+}
+
+.edit-btn:hover {
+    background: #c8e1ff;
+}
+
+.delete-btn:hover {
+    background: #ffd0d0;
+}
+
+.equipment-panel .empty {
+    text-align: center;
+    padding: 35px;
+    color: #8296b1;
+}
+
+/* MODALS */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 29, 55, .55);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 13px;
+    padding: 25px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .15);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    color: #10437b;
+}
+
+.close-btn {
+    border: none;
+    background: none;
+    font-size: 25px;
+    color: #7189a8;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #365778;
+    margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d5e2f1;
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #1976df;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.cancel-btn {
+    background: #edf2f8;
+    color: #49617e;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: #1976df;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* RESPONSIVE (page-specific only; sidebar responsiveness is in admin.css) */
+@media (max-width: 550px) {
+    .summary {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header h1 {
+        font-size: 23px;
+    }
+}

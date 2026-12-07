@@ -1,0 +1,68 @@
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}"
+                 alt="University Logo"
+                 onerror="this.style.display='none';this.parentElement.textContent='SE';">
+        </div>
+
+        <div>
+            <strong>Camiguin Polytechnic<br>State College</strong>
+            <small>School Equipment<br>Borrowing System</small>
+        </div>
+    </div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+    <nav class="sidebar-nav">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_pending') }}"
+           class="nav-link {% if request.endpoint == 'admin_pending' %}active{% endif %}">
+            <span>◷</span> Pending Approvals
+
+           {% if pending_count and pending_count > 0 %}
+                 <span class="nav-count">{{ pending_count }}</span>
+            {% endif %}
+        </a>
+
+        <a href="{{ url_for('admin_approved_accounts') }}"
+           class="nav-link {% if request.endpoint == 'admin_approved_accounts' %}active{% endif %}">
+            <span>✓</span> Approved Accounts
+        </a>
+
+        <a href="{{ url_for('admin_rejected_accounts') }}"
+           class="nav-link {% if request.endpoint == 'admin_rejected_accounts' %}active{% endif %}">
+            <span>✕</span> Rejected Accounts
+        </a>
+
+        <a href="{{ url_for('admin_equipment') }}"
+           class="nav-link {% if request.endpoint == 'admin_equipment' %}active{% endif %}">
+            <span>▣</span> Equipment
+        </a>
+
+        <a href="{{ url_for('admin_borrowings') }}"
+           class="nav-link {% if request.endpoint == 'admin_borrowings' %}active{% endif %}">
+            <span>▤</span> Borrowings
+        </a>
+
+        <a href="{{ url_for('admin_reports') }}"
+           class="nav-link {% if request.endpoint == 'admin_reports' %}active{% endif %}">
+            <span>▧</span> Reports
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('logout') }}" class="nav-link">
+            <span>⇥</span> Logout
+        </a>
+    </div>
+
+</aside>

@@ -1,0 +1,1 @@
+const chartData = window.chartData || {};

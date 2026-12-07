@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_reports.css') }}">
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'admin_sidebar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar no-print">
+
+            <div class="breadcrumb">
+                Dashboard / <strong>Reports</strong>
+            </div>
+
+            {% include 'admin_topbar_right.html' %}
+
+        </header>
+
+
+        <!-- PAGE BANNER -->
+        <section class="welcome-banner no-print">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PANEL</span>
+                <h1>Reports</h1>
+                <p>Generate a summary of equipment, users, and borrowing activity. Print it or save it as a PDF.</p>
+            </div>
+
+            <div class="banner-icon">▧</div>
+        </section>
+
+
+        <!-- FILTER + PRINT (not printed) -->
+        <section class="report-toolbar no-print">
+            <form method="GET"
+                  action="{{ url_for('admin_reports') }}"
+                  class="report-filter">
+
+                <div class="rf-group">
+                    <label for="from">From</label>
+                    <input type="date" id="from" name="from" value="{{ date_from }}">
+                </div>
+
+                <div class="rf-group">
+                    <label for="to">To</label>
+                    <input type="date" id="to" name="to" value="{{ date_to }}">
+                </div>
+
+                <button type="submit" class="rbtn rbtn-primary">Apply</button>
+
+                {% if date_from or date_to %}
+                    <a class="rbtn rbtn-light" href="{{ url_for('admin_reports') }}">Clear</a>
+                {% endif %}
+
+                <button type="button"
+                        class="rbtn rbtn-print"
+                        onclick="window.print()">
+                    Print / Save as PDF
+                </button>
+
+            </form>
+        </section>
+
+
+        <!-- ============================================ -->
+        <!-- THE REPORT (this is what gets printed)       -->
+        <!-- ============================================ -->
+        <article class="report-sheet">
+
+            <!-- Report heading -->
+            <header class="report-head">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt=""
+                     onerror="this.style.display='none'">
+
+                <div>
+                    <p class="report-school">Camiguin Polytechnic State College</p>
+                    <h2 class="report-title">Equipment Borrowing Report</h2>
+                    <p class="report-sub">School Equipment Borrowing System &middot; Administrator Report</p>
+                </div>
+            </header>
+
+            <!-- Report details -->
+            <section class="report-meta">
+                <div>
+                    <span>Prepared by</span>
+                    <strong>{{ prepared_by }}</strong>
+                </div>
+
+                <div>
+                    <span>Period covered</span>
+                    <strong>{{ period }}</strong>
+                </div>
+
+                <div>
+                    <span>Date generated</span>
+                    <strong>{{ report_date }}</strong>
+                </div>
+            </section>
+
+
+            <!-- Inventory -->
+            <section class="report-section">
+                <h3>Inventory <small>as of today</small></h3>
+
+                <div class="report-stats">
+
+                    <div class="report-stat">
+                        <span>Equipment types</span>
+                        <strong>{{ equipment_summary.total_equipment_types }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Active / Inactive</span>
+                        <strong>{{ equipment_summary.active_equipment }} / {{ equipment_summary.inactive_equipment }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Available stock (units)</span>
+                        <strong>{{ equipment_summary.total_stock }}</strong>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- Users -->
+            <section class="report-section">
+                <h3>Users <small>as of today</small></h3>
+
+                <div class="report-stats">
+
+                    <div class="report-stat">
+                        <span>Registered users</span>
+                        <strong>{{ user_summary.total_users }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Approved</span>
+                        <strong>{{ user_summary.approved_users }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Pending approval</span>
+                        <strong>{{ user_summary.pending_users }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Rejected</span>
+                        <strong>{{ user_summary.rejected_users }}</strong>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- Borrowing activity -->
+            <section class="report-section">
+                <h3>Borrowing Activity <small>{{ 'all time' if period == 'All time' else 'selected period' }}</small></h3>
+
+                <div class="report-stats">
+
+                    <div class="report-stat">
+                        <span>Requests submitted</span>
+                        <strong>{{ summary.requests_total }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Approved</span>
+                        <strong>{{ summary.requests_approved }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Rejected / Cancelled</span>
+                        <strong>{{ summary.requests_closed }}</strong>
+                    </div>
+
+                    <div class="report-stat {% if summary.awaiting_review > 0 %}warn{% endif %}">
+                        <span>Awaiting review (now)</span>
+                        <strong>{{ summary.awaiting_review }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Times borrowed</span>
+                        <strong>{{ summary.borrowings_total }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Total items borrowed</span>
+                        <strong>{{ summary.items_total }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Returned</span>
+                        <strong>{{ summary.returned }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Not yet returned</span>
+                        <strong>{{ summary.not_returned }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Returned late</span>
+                        <strong>{{ summary.returned_late }}</strong>
+                    </div>
+
+                    <div class="report-stat {% if summary.overdue_now > 0 %}danger{% endif %}">
+                        <span>Overdue now</span>
+                        <strong>{{ summary.overdue_now }}</strong>
+                    </div>
+
+                    <div class="report-stat">
+                        <span>Penalties imposed</span>
+                        <strong>&#8369;{{ '%.2f'|format(summary.penalties_total) }}</strong>
+                    </div>
+
+                    <div class="report-stat {% if summary.penalties_unpaid > 0 %}danger{% endif %}">
+                        <span>Unpaid penalties</span>
+                        <strong>&#8369;{{ '%.2f'|format(summary.penalties_unpaid) }}</strong>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- Overdue -->
+            <section class="report-section">
+                <h3>Overdue Equipment <small>as of today</small></h3>
+
+                {% if overdue_list %}
+                <div class="rtable-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Borrower</th>
+                                <th>Equipment</th>
+                                <th>Qty</th>
+                                <th>Due Date</th>
+                                <th>Days Overdue</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in overdue_list %}
+                            <tr>
+                                <td><strong>{{ item.first_name }} {{ item.last_name }}</strong></td>
+                                <td>{{ item.equipment_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.due_date }}</td>
+                                <td><span class="status overdue">{{ item.days_overdue }} day{{ '' if item.days_overdue == 1 else 's' }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="report-empty">No overdue equipment. Everything is on schedule.</p>
+                {% endif %}
+            </section>
+
+
+            <!-- Most borrowed + low stock -->
+            <div class="report-columns">
+
+                <section class="report-section">
+                    <h3>Most Borrowed Equipment <small>top 5</small></h3>
+
+                    {% if top_equipment %}
+                    <div class="rtable-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Times</th>
+                                    <th>Total Qty</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in top_equipment %}
+                                <tr>
+                                    <td><strong>{{ item.name }}</strong></td>
+                                    <td>{{ item.times_borrowed }}</td>
+                                    <td>{{ item.total_quantity }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <p class="report-empty">No borrowing data for this period.</p>
+                    {% endif %}
+                </section>
+
+                <section class="report-section">
+                    <h3>Low Stock <small>2 or fewer available</small></h3>
+
+                    {% if low_stock %}
+                    <div class="rtable-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Available</th>
+                                    <th>Condition</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in low_stock %}
+                                <tr>
+                                    <td><strong>{{ item.name }}</strong></td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.condition }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <p class="report-empty">No equipment is running low.</p>
+                    {% endif %}
+                </section>
+
+            </div>
+
+
+            <!-- Transactions -->
+            <section class="report-section">
+                <h3>Borrowing Transactions <small>selected period</small></h3>
+
+                {% if transactions %}
+                <div class="rtable-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Borrower</th>
+                                <th>Equipment</th>
+                                <th>Qty</th>
+                                <th>Borrowed</th>
+                                <th>Due</th>
+                                <th>Returned</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for t in transactions %}
+                            <tr>
+                                <td>#{{ t.borrowing_id }}</td>
+                                <td><strong>{{ t.first_name }} {{ t.last_name }}</strong></td>
+                                <td>{{ t.equipment_name }}</td>
+                                <td>{{ t.quantity }}</td>
+                                <td>{{ t.borrowed_at[:10] }}</td>
+                                <td>{{ t.due_date }}</td>
+                                <td>{{ t.returned_at[:10] if t.returned_at else '—' }}</td>
+                                <td><span class="status {{ t.status|lower }}">{{ t.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if transactions_total > transactions_limit %}
+                    <p class="report-note">
+                        Showing the {{ transactions_limit }} most recent of {{ transactions_total }} records
+                        in this period. Narrow the dates to see the rest.
+                    </p>
+                {% endif %}
+
+                {% else %}
+                    <p class="report-empty">No borrowing transactions for this period.</p>
+                {% endif %}
+            </section>
+
+            <footer class="report-foot">
+                Generated by the School Equipment Borrowing System on {{ report_date }}.
+            </footer>
+
+        </article>
+
+    </main>
+
+</div>
+</body>
+</html>

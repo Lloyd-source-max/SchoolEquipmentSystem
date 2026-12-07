@@ -1,0 +1,276 @@
+/* =========================================
+   user_report.css
+   Student "My Report" page: on-screen look + print layout.
+   Load it AFTER user.css and user_pages.css.
+========================================= */
+
+/* FILTER BAR */
+
+.report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.report-filter .form-group {
+    margin-bottom: 0;
+}
+
+.report-filter .form-group input {
+    min-width: 160px;
+}
+
+.report-filter .btn {
+    min-height: 40px;
+    margin-top: 0;
+}
+
+.btn-light {
+    color: #526b88;
+    background: #edf2f8;
+}
+
+.btn-light:hover {
+    background: #e0e8f3;
+}
+
+.btn-print {
+    margin-left: auto;
+    background: #0d9d6b;
+}
+
+.btn-print:hover {
+    background: #0a8559;
+}
+
+/* REPORT SHEET */
+
+.report-sheet {
+    padding: 30px 32px;
+}
+
+.report-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--navy);
+}
+
+.report-head img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+}
+
+.report-school {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.report-title {
+    margin: 4px 0;
+    color: var(--navy);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.report-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Student details */
+
+.report-meta {
+    margin: 20px 0 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px 20px;
+}
+
+.report-meta span {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+.report-meta strong {
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Sections */
+
+.report-section {
+    margin-top: 26px;
+}
+
+.report-section h3 {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    color: var(--navy);
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.report-stat {
+    padding: 13px 14px;
+    background: #f7faff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.report-stat span {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.report-stat strong {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.report-stat.danger {
+    background: #fff4f5;
+    border-color: #ffd0d6;
+}
+
+.report-stat.danger strong {
+    color: #b91c1c;
+}
+
+.report-empty {
+    margin: 0;
+    padding: 18px;
+    color: var(--muted);
+    background: #f7faff;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.report-foot {
+    margin-top: 28px;
+    padding-top: 14px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    font-size: 10px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .report-sheet {
+        padding: 20px 16px;
+    }
+
+    .report-filter .form-group,
+    .report-filter .form-group input,
+    .report-filter .btn {
+        width: 100%;
+    }
+
+    .btn-print {
+        margin-left: 0;
+    }
+
+    .report-title {
+        font-size: 19px;
+    }
+}
+
+/* =========================================
+   PRINT LAYOUT
+========================================= */
+
+@page {
+    margin: 14mm;
+}
+
+@media print {
+
+    /* Keep only the report itself */
+    .sidebar,
+    .no-print,
+    .notif {
+        display: none !important;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    .main-content {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    .report-sheet {
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    /* Keep colours on badges and boxes */
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .report-section {
+        margin-top: 18px;
+    }
+
+    .table-wrapper {
+        overflow: visible;
+        border-radius: 0;
+    }
+
+    table {
+        font-size: 10px;
+    }
+
+    thead {
+        display: table-header-group;   /* repeat headings on each page */
+    }
+
+    tr,
+    .report-stat {
+        break-inside: avoid;
+    }
+
+    h3 {
+        break-after: avoid;
+    }
+
+    tbody tr:hover {
+        background: transparent;
+    }
+}

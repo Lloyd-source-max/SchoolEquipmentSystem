@@ -1,0 +1,461 @@
+
+/* =========================================
+   SCHOOL EQUIPMENT BORROWING SYSTEM
+   LOGIN AND SIGNUP STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body.auth-page {
+    min-height: 100vh;
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #172b4d;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(14, 48, 83, 0.50),
+            rgba(10, 30, 54, 0.72)
+        ),
+        url("../images/university-bg.jpg") center / cover no-repeat fixed;
+}
+
+.auth-container {
+    min-height: 100vh;
+    width: 100%;
+    padding: 12px 16px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* MAIN CARD */
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 20px 26px 16px;
+
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+    animation: cardEntrance 0.35s ease-out;
+}
+
+.signup-card {
+    max-width: 440px;
+    padding: 22px 28px 18px;
+}
+
+@keyframes cardEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* UNIVERSITY LOGO */
+
+.university-logo-frame {
+    width: 100px;
+    height: 76px;
+    margin: 0 auto 10px;
+    padding: 6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    border: 1px solid #dce5ef;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.university-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+/* HEADINGS */
+
+.system-label {
+    margin: 0 0 7px;
+    color: #315f91;
+    text-align: center;
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.5;
+}
+
+.login-header {
+    margin: 9px 0 16px;
+    text-align: center;
+}
+
+.login-header h1 {
+    margin: 0 0 5px;
+    color: #173b68;
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+}
+
+.login-header p {
+    margin: 0;
+    color: #758297;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* FORM FIELDS */
+
+.auth-card .form-group {
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+.auth-card .form-group label {
+    display: block;
+    margin-bottom: 6px;
+
+    color: #34445c;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.auth-card input[type="text"],
+.auth-card input[type="password"] {
+    display: block;
+    width: 100%;
+    height: 41px;
+    padding: 0 12px;
+
+    color: #172b4d;
+    background: #f8fafc;
+    border: 1px solid #dce4ed;
+    border-radius: 7px;
+    outline: none;
+
+    font-family: inherit;
+    font-size: 12px;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-card input::placeholder {
+    color: #a0acbc;
+}
+
+.auth-card input:focus {
+    background: #fff;
+    border-color: #3977b9;
+    box-shadow: 0 0 0 3px rgba(57, 119, 185, 0.12);
+}
+
+/* PASSWORD VISIBILITY */
+
+.password-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 58px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 7px;
+    padding: 7px;
+
+    color: #315f91;
+    background: transparent;
+    border: none;
+
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* BUTTON */
+
+.auth-card .login-button {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 3px;
+    padding: 10px 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    color: #fff;
+    background: #173b68;
+    border: 1px solid #173b68;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.auth-card .login-button:hover {
+    background: #245386;
+    box-shadow: 0 5px 12px rgba(23, 59, 104, 0.18);
+    transform: translateY(-1px);
+}
+
+.auth-card .login-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* SIGNUP / SIGNIN LINKS */
+
+.auth-card .signup-link {
+    margin-top: 13px;
+    text-align: center;
+
+    color: #758196;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.auth-card .signup-link a {
+    margin-left: 3px;
+    color: #245a91;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.auth-card .signup-link a:hover {
+    text-decoration: underline;
+}
+
+/* SECURITY NOTE */
+
+.auth-card .security-note {
+    margin-top: 12px;
+    padding-top: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    color: #8792a1;
+    border-top: 1px solid #edf0f5;
+    font-size: 9px;
+}
+
+/* SIGNUP NAME FIELDS */
+
+.auth-card .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.field-message {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+}
+
+.field-message.error {
+    color: #b42318;
+}
+
+.field-message.success {
+    color: #187647;
+}
+
+/* FLASH MESSAGES */
+
+.auth-card .alert {
+    padding: 9px 11px;
+    margin-bottom: 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.auth-card .alert.success {
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+.auth-card .alert.error,
+.auth-card .alert.danger {
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.auth-card .alert.warning {
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+}
+
+.auth-card .alert.info {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+/* FOOTER */
+
+.auth-footer {
+    margin-top: 9px;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    font-size: 10px;
+}
+
+/* ACCESSIBILITY */
+
+.auth-card button:focus-visible,
+.auth-card a:focus-visible {
+    outline: 3px solid #83b7f0;
+    outline-offset: 3px;
+}
+
+/* SHORT SCREENS */
+
+@media (max-height: 700px) {
+    .auth-container {
+        padding: 8px 14px;
+    }
+
+    .auth-card,
+    .signup-card {
+        padding-top: 14px;
+        padding-bottom: 12px;
+    }
+
+    .university-logo-frame {
+        width: 62px;
+        height: 44px;
+        margin-bottom: 7px;
+    }
+
+    .login-header {
+        margin: 6px 0 11px;
+    }
+
+    .auth-card .form-group {
+        margin-bottom: 9px;
+    }
+
+    .auth-card .signup-link {
+        margin-top: 9px;
+    }
+
+    .auth-card .security-note {
+        margin-top: 8px;
+        padding-top: 7px;
+    }
+
+    .auth-footer {
+        margin-top: 5px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 520px) {
+    .auth-container {
+        padding: 14px;
+    }
+
+    .auth-card,
+    .signup-card {
+        max-width: 100%;
+        padding: 22px 20px 18px;
+        border-radius: 14px;
+    }
+
+    .login-header h1 {
+        font-size: 22px;
+    }
+
+    .auth-card .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    body.auth-page {
+        background-attachment: scroll;
+    }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-card {
+        animation: none;
+    }
+
+    .auth-card * {
+        transition: none !important;
+    }
+}
+
+/* ACCOUNT TYPE DROPDOWN */
+
+.auth-card select {
+    display: block;
+    width: 100%;
+    height: 41px;
+    padding: 0 12px;
+
+    color: #172b4d;
+    background: #f8fafc;
+    border: 1px solid #dce4ed;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.auth-card select:focus {
+    background: #fff;
+    border-color: #3977b9;
+    box-shadow: 0 0 0 3px rgba(57, 119, 185, 0.12);
+}
+
+.field-help {
+    display: block;
+    margin-top: 6px;
+    color: #758297;
+    font-size: 10px;
+    line-height: 1.5;
+}

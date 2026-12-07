@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Borrowings | School Equipment Borrowing System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/user_pages.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'user_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">
+                    Dashboard / <strong>My Borrowings</strong>
+                </p>
+
+                <h1>My Borrowings</h1>
+                <p>See what you have borrowed, when it is due, and what you already returned.</p>
+            </div>
+
+            {% include 'user_topbar_actions.html' %}
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% elif category == 'warning' %}
+                            alert-warning
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- OVERDUE REMINDER -->
+        {% set overdue_total = borrowing_list|selectattr('status', 'equalto', 'Overdue')|list|length %}
+        {% if overdue_total > 0 %}
+            <div class="alert alert-warning">
+                <strong>Return reminder:</strong>
+                You have {{ overdue_total }} overdue item(s). Please return
+                them as soon as possible and contact the administrator.
+                Only the administrator can issue formal warnings or penalties.
+            </div>
+        {% endif %}
+
+        <!-- BORROWINGS -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <h3>Borrowing Records</h3>
+
+                <a class="text-link" href="{{ url_for('user_dashboard') }}#equipment">
+                    + Borrow equipment
+                </a>
+            </div>
+
+            <div class="panel-body">
+
+                {% if borrowing_list %}
+
+                <div class="filter-bar" id="filterBar">
+                    <button type="button" class="chip active" data-filter="all">
+                        All <span class="chip-count">{{ borrowing_list|length }}</span>
+                    </button>
+
+                    {% for status in ['Borrowed', 'Overdue', 'Returned'] %}
+                        {% set total = borrowing_list|selectattr('status', 'equalto', status)|list|length %}
+                        <button type="button" class="chip" data-filter="{{ status|lower }}">
+                            {{ status }} <span class="chip-count">{{ total }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="dataTable">
+
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Qty</th>
+                                <th>Borrowed</th>
+                                <th>Return By</th>
+                                <th>Returned</th>
+                                <th>Status</th>
+                                <th>Penalty</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for b in borrowing_list %}
+                            <tr data-status="{{ b.status|lower }}">
+
+                                <td><strong>{{ b.equipment_name }}</strong></td>
+
+                                <td>{{ b.quantity }}</td>
+
+                                <td>
+                                    <span class="js-time" data-utc="{{ b.borrowed_at }}">{{ b.borrowed_at }}</span>
+                                </td>
+
+                                <td>{{ b.due_date }}</td>
+
+                                <td>
+                                    {% if b.returned_at %}
+                                        <span class="js-time" data-utc="{{ b.returned_at }}">{{ b.returned_at }}</span>
+                                    {% else %}
+                                        <span class="muted">&mdash;</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if b.status == 'Overdue' %}
+                                        <span class="status status-overdue">Overdue</span>
+                                    {% elif b.status == 'Returned' %}
+                                        <span class="status status-active">Returned</span>
+                                    {% else %}
+                                        <span class="status status-info">Borrowed</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if b.penalty_amount is not none %}
+                                        <span class="penalty-amount">&#8369;{{ '%.2f'|format(b.penalty_amount) }}</span>
+                                        <small class="table-note">
+                                            {{ b.penalty_status }}{% if b.penalty_reason %} &middot; {{ b.penalty_reason }}{% endif %}
+                                        </small>
+                                    {% else %}
+                                        <span class="muted">None</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <p class="empty" id="filterEmpty" hidden>
+                    No records with this status.
+                </p>
+
+                {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">▤</div>
+                    <strong>Nothing borrowed yet</strong>
+                    <p>
+                        Once the administrator approves a request, the equipment
+                        will show up here.
+                    </p>
+                    <a class="btn btn-primary" href="{{ url_for('user_dashboard') }}#equipment">
+                        Browse equipment
+                    </a>
+                </div>
+
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <span>© 2026 School Equipment Borrowing System</span>
+            <span>Camiguin Polytechnic State College</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/user_pages.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ page_title }} | School Equipment Borrowing System</title>
+
+    <!-- Same stylesheet as the dashboard, so the look is identical -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    {% include 'admin_sidebar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="breadcrumb">
+                Dashboard / <strong>{{ page_title }}</strong>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">
+                    {{ first_name[:1]|upper }}
+                </div>
+                <div>
+                    <strong>Welcome, {{ first_name }}!</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE BANNER (same as the dashboard) -->
+        <section class="welcome-banner">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PANEL</span>
+                <h1>{{ page_title }}</h1>
+                <p>{{ page_description }}</p>
+            </div>
+
+            <div class="banner-icon">
+                {% if account_status == 'Pending' %}◷
+                {% elif account_status == 'Approved' %}✓
+                {% else %}✕{% endif %}
+            </div>
+        </section>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- ACCOUNTS TABLE -->
+        <section class="panel accounts-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>{{ account_status }} Accounts</h2>
+                    <p>{{ page_description }}</p>
+                </div>
+                <span class="badge {{ account_status|lower }}">
+                    {{ accounts|length }} {{ account_status|lower }}
+                </span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            {% if account_status == 'Pending' %}
+                                <th>Date Registered</th>
+                                <th>Action</th>
+                            {% else %}
+                                <th>Status</th>
+                                <th>Date Registered</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for user in accounts %}
+                        <tr>
+                            <td>{{ user.user_id }}</td>
+                            <td>{{ user.first_name }} {{ user.last_name }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                <span class="role-badge">
+                                    {{ user.user_type }}
+                                </span>
+                            </td>
+
+                            {% if account_status == 'Pending' %}
+                                <td>{{ user.created_at }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <form method="POST"
+                                              action="{{ url_for('review_account', user_id=user.user_id) }}"
+                                              onsubmit="return confirm('Approve this account?');">
+                                            <input type="hidden"
+                                                   name="decision"
+                                                   value="Approved">
+                                            <button type="submit"
+                                                    class="btn btn-approve">
+                                                ✓ Approve
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('review_account', user_id=user.user_id) }}"
+                                              onsubmit="return confirm('Reject this account?');">
+                                            <input type="hidden"
+                                                   name="decision"
+                                                   value="Rejected">
+                                            <button type="submit"
+                                                    class="btn btn-reject">
+                                                ✕ Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            {% else %}
+                                <td>
+                                    {% if user.status == 'Approved' %}
+                                        <span class="badge approved">Approved</span>
+                                    {% elif user.status == 'Rejected' %}
+                                        <span class="badge rejected">Rejected</span>
+                                    {% else %}
+                                        <span class="badge pending">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.created_at }}</td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        {% if account_status == 'Pending' %}✓{% else %}◷{% endif %}
+                                    </div>
+                                    {% if account_status == 'Pending' %}
+                                        <strong>All caught up!</strong>
+                                        <p>There are no pending accounts to review.</p>
+                                    {% elif account_status == 'Approved' %}
+                                        <strong>No approved accounts yet.</strong>
+                                        <p>Approved accounts will appear here.</p>
+                                    {% else %}
+                                        <strong>No rejected accounts.</strong>
+                                        <p>Rejected registrations will appear here.</p>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <span>© 2026 School Equipment Borrowing System</span>
+            <span>Camiguin Polytechnic State College</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>
